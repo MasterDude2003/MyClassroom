@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .table-container {
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .slot-pill {
+        border-radius: 12px;
+        padding: 10px;
+        margin-bottom: 4px;
+        font-size: 0.85rem;
+        transition: transform 0.2s;
+        border: none;
+        color: white;
+    }
+    .slot-pill:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.05);
+    }
+    
+    .status-badge {
+        background-color: rgba(0,0,0,0.2);
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 0.7rem;
+        font-weight: bold;
+    }
+</style>
+
+<div class="container-fluid px-4">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+        <div>
+            <h3 class="fw-bold mb-0">📅 Weekly Schedule</h3>
+            <p class="text-muted mb-0">
+                {% if is_teacher %}
+                    Manage attendance for this week
+                {% else %}
+                    Your classes for this week
+                {% endif %}
+            </p>
+        </div>
+        
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary rounded-pill px-4">
+            &larr; Back to Dashboard
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm table-container">
+        <div class="table-responsive bg-white">
+            <table class="table table-bordered text-center mb-0 align-middle">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="py-3 text-uppercase small fw-bold text-muted" style="width: 100px;">Time</th>
+                        
+                        {% for day in week_days %}
+                        <th class="py-3 text-uppercase small fw-bold text-muted" style="min-width: 150px;">
+                            <div class="fs-6 text-dark">{{ day.name }}</div>
+                            <div class="text-primary" style="font-size: 0.8rem;">{{ day.date|date:"M d" }}</div>
+                        </th>
+                        {% endfor %}
+                        
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t, label in times %}
+                    <tr>
+                        <td class="fw-bold text-muted bg-light small align-middle">
+                            {{ label }}
+                        </td>
+
+                        {% for day in week_days %}
+                            <td class="p-1 align-top" style="height: 100px;">
+                                {% for slot in all_slots %}
+                                    {% if slot.day == day.index and slot.start_time == t %}
+                                        
+                                        <div class="slot-pill shadow-sm text-start {{ slot.classroom.get_gradient }}">
+                                            
+                                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                                <span class="fw-bold text-truncate">{{ slot.classroom.subject }}</span>
+                                                {% if not slot.is_approved %}
+                                                    <span class="status-badge" title="Waiting for HOD Approval">⏳ Pending</span>
+                                                {% endif %}
+                                            </div>
+                                            
+                                            <div class="small opacity-75 mb-2">{{ slot.classroom.section }}</div>
+                                            
+                                            {% if is_teacher and slot.is_approved %}
+    
+                                                {% with lookup_key=slot.classroom.id|stringformat:"s"|add:"_"|add:day.date_str %}
+                                                
+                                                    {% if lookup_key in attendance_map %}
+                                                        <a href="{% url 'mark_attendance' slot.classroom.id %}?date={{ day.date_str }}" 
+                                                        class="btn btn-sm btn-warning w-100 py-0 fw-bold shadow-sm" 
+                                                        style="font-size: 0.7rem; color: #333;">
+                                                            ✎ Edit Attendance
+                                                        </a>
+                                                    {% else %}
+                                                        <a href="{% url 'mark_attendance' slot.classroom.id %}?date={{ day.date_str }}" 
+                                                        class="btn btn-sm btn-light text-primary w-100 py-0 fw-bold" 
+                                                        style="font-size: 0.7rem;">
+                                                            Mark Attendance
+                                                        </a>
+                                                    {% endif %}
+                                                    
+                                                {% endwith %}
+                                            {% endif %}
+                                        </div>
+
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

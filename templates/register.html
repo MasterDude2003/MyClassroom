@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    /* Background Styles */
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+    .navbar { display: none; }
+    .container-fluid { margin: 0; padding: 0; flex-grow: 1; display: flex; align-items: center; justify-content: center; }
+
+    /* Form Styles */
+    .form-control, .form-select {
+        background-color: #f8f9fa;
+        border: 1px solid #ced4da;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+    }
+    .form-control:focus, .form-select:focus {
+        background-color: #fff;
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13,110,253,.25);
+    }
+    label {
+        font-weight: 600; font-size: 0.75rem; text-transform: uppercase; color: #6c757d; margin-bottom: 0.3rem;
+    }
+    
+    /* FIX: Scoped Password Toggle Styles */
+    .input-wrapper {
+        position: relative;
+    }
+    .toggle-password {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #6c757d;
+        z-index: 10;
+    }
+</style>
+
+<div class="card shadow-lg p-4" style="width: 100%; max-width: 450px; border-radius: 16px;">
+    <div class="card-body">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-dark">Join Us</h2>
+            <p class="text-muted">Create your student or teacher account.</p>
+        </div>
+
+        
+
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label>Username</label>
+                <input type="text" name="username" class="form-control" placeholder="Choose a username" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Email Address</label>
+                <input type="email" name="email" class="form-control" placeholder="name@example.com" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Password</label>
+                
+                <div class="input-wrapper">
+                    <input type="password" name="password" id="reg_password" class="form-control" placeholder="8+ chars, Uppercase, Lowercase" style="padding-right: 45px;" required>
+                    <span class="toggle-password" onclick="togglePassword('reg_password', this)">👁️</span>
+                </div>
+                
+                <div class="form-text small mt-1 text-muted">
+                    Must be 8+ chars, include Uppercase, Lowercase & Number.
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label>I am a...</label>
+                <select name="role" class="form-select">
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 btn-lg shadow-sm">Create Account</button>
+            
+            <div class="text-center mt-3">
+                <p class="small text-muted">Already have an account? <a href="{% url 'login' %}" class="text-primary text-decoration-none fw-bold">Sign In</a></p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function togglePassword(fieldId, icon) {
+        const input = document.getElementById(fieldId);
+        if (input.type === "password") {
+            input.type = "text";
+            icon.textContent = "🙈"; 
+        } else {
+            input.type = "password";
+            icon.textContent = "👁️"; 
+        }
+    }
+</script>
+{% endblock %}

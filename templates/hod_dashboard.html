@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="mb-1">👑 HOD Dashboard</h3>
+            <span class="text-muted">Overview & Management</span>
+        </div>
+        
+        <a href="{% url 'hod_broadcast' %}" class="btn btn-primary shadow-sm fw-bold">
+            📢 Send Broadcast
+        </a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-3 border-start border-4 border-primary">
+                <small class="text-muted fw-bold text-uppercase">Total Users</small>
+                <h2 class="mb-0 fw-bold">{{ users.count }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-3 border-start border-4 border-warning">
+                <small class="text-muted fw-bold text-uppercase">Pending Timetables</small>
+                <h2 class="mb-0 fw-bold">{{ pending_slots.count }}</h2>
+            </div>
+        </div>
+    </div>
+
+    {% if pending_slots %}
+    <div class="card shadow-sm mb-5 border-warning border-start border-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 text-warning fw-bold">⏳ Timetable Requests</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Teacher</th>
+                        <th>Class</th>
+                        <th>Day & Time</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for slot in pending_slots %}
+                    <tr>
+                        <td class="ps-4 fw-bold">{{ slot.classroom.teacher.username }}</td>
+                        <td>{{ slot.classroom.subject }} ({{ slot.classroom.section }})</td>
+                        <td>
+                            <span class="badge bg-light text-dark border">
+                                {{ slot.get_day_display }} @ {{ slot.start_time|time:"g A" }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'approve_slot' slot.id %}" class="btn btn-sm btn-success">✓</a>
+
+                                <form action="{% url 'reject_slot' slot.id %}" method="post" class="d-flex gap-1">
+                                    {% csrf_token %}
+                                    <input type="text" name="reason" class="form-control form-control-sm" placeholder="Reason..." required style="width: 150px;">
+                                    <button type="submit" class="btn btn-sm btn-danger">✕</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <h4 class="mb-3 fw-bold">User Management</h4>
+    <div class="card shadow-sm mb-5">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">User</th>
+                        <th>Role</th>
+                        <th>Joined</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center me-3" style="width: 35px; height: 35px;">
+                                    {{ u.username|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold">{{ u.username }}</div>
+                                    <div class="small text-muted">{{ u.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if u.email == 'hod@gmail.com' %}
+                                <span class="badge bg-warning text-dark">HOD</span>
+                            {% elif u.is_teacher %}
+                                <span class="badge bg-info text-dark">Teacher</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Student</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ u.date_joined|naturaltime }}</td>
+                        
+                        <td class="text-end pe-4">
+                            {% if u.email != 'hod@gmail.com' %}
+                                <div class="d-flex gap-2 justify-content-end">
+                                    
+                                    <a href="{% url 'hod_user_stats' u.id %}" class="btn btn-sm btn-light text-primary border" title="View Records">
+                                        📊 Stats
+                                    </a>
+
+                                    <a href="{% url 'hod_message_user' u.id %}" class="btn btn-sm btn-light text-dark border" title="Send Message">
+                                        ✉️
+                                    </a>
+
+                                    <a href="{% url 'hod_delete_user' u.id %}" 
+                                       class="btn btn-sm btn-outline-danger border-0" 
+                                       onclick="return confirm('Are you sure you want to banish {{ u.username }}?');" title="Remove User">
+                                        🗑️
+                                    </a>
+                                </div>
+                            {% else %}
+                                <span class="text-muted small">Superuser</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

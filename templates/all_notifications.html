@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold mb-0">🔔 Notifications</h3>
+            <span class="badge bg-secondary rounded-pill">{{ all_notes.count }} Total</span>
+        </div>
+
+        <div class="list-group shadow-sm rounded-3 overflow-hidden border-0">
+            {% for note in all_notes %}
+                <a href="{% if note.link != '#' %}{{ note.link }}{% else %}#{% endif %}" 
+                   class="list-group-item list-group-item-action p-4 d-flex gap-3 align-items-start border-bottom 
+                          {% if not note.is_read %}bg-light border-start border-5 border-primary{% endif %}">
+                    
+                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 
+                                {% if note.is_read %}bg-secondary bg-opacity-10 text-secondary{% else %}bg-primary bg-opacity-10 text-primary{% endif %}" 
+                         style="width: 48px; height: 48px; font-size: 1.2rem;">
+                        {% if 'Assignment' in note.message %}📝{% elif 'HOD' in note.message %}📢{% else %}🔔{% endif %}
+                    </div>
+
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h6 class="mb-0 fw-bold text-dark">{{ note.message }}</h6>
+                            <small class="text-muted ms-2" style="white-space: nowrap;">{{ note.created_at|naturaltime }}</small>
+                        </div>
+                        <p class="mb-0 text-muted small">
+                            {% if note.is_read %}Read{% else %}Unread{% endif %}
+                        </p>
+                    </div>
+                </a>
+            {% empty %}
+                <div class="text-center py-5">
+                    <div class="fs-1 text-muted mb-2">🔕</div>
+                    <p class="text-muted">You have no notifications.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

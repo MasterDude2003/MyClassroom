@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0">{{ target_user.username }}'s Records</h2>
+            <p class="text-muted">{{ target_user.email }} | {% if target_user.is_teacher %}Faculty{% else %}Student{% endif %}</p>
+        </div>
+        <a href="{% url 'hod_dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
+
+    {% if target_user.is_teacher %}
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card p-3 shadow-sm border-0 mb-3 bg-light">
+                    <h6 class="text-muted text-uppercase small fw-bold">Sessions Conducted</h6>
+                    <h1 class="display-4 fw-bold text-primary">{{ stats.sessions_conducted }}</h1>
+                    <small>Total attendance records marked</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 shadow-sm border-0 mb-3 bg-light">
+                    <h6 class="text-muted text-uppercase small fw-bold">Active Classes</h6>
+                    <h1 class="display-4 fw-bold text-success">{{ stats.active_classes }}</h1>
+                    <small>Classrooms created</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 shadow-sm border-0 mb-3 bg-light">
+                    <h6 class="text-muted text-uppercase small fw-bold">Workload</h6>
+                    <h1 class="display-4 fw-bold text-warning">{{ stats.weekly_slots }}</h1>
+                    <small>Scheduled weekly hours</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4 shadow-sm">
+            <div class="card-header bg-white fw-bold">Teaching Overview</div>
+            <div class="card-body">
+                <p>This teacher is managing <strong>{{ stats.total_students_taught }}</strong> student enrollments across their classes.</p>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card bg-primary text-white p-4 border-0 shadow h-100">
+                    <h6 class="opacity-75 text-uppercase fw-bold">Overall Attendance</h6>
+                    <h1 class="display-3 fw-bold">{{ stats.overall_percentage }}%</h1>
+                    <p class="mb-0 mt-2">Aggregated across {{ stats.enrolled_count }} enrolled classes.</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                 <div class="card p-4 border-0 shadow h-100">
+                    <h5 class="fw-bold">Summary</h5>
+                    <ul class="list-unstyled mt-3">
+                        <li class="mb-2"><strong>Classes Enrolled:</strong> {{ stats.enrolled_count }}</li>
+                        <li class="mb-2"><strong>Total Sessions Attended:</strong> {{ stats.total_sessions_attended }}</li>
+                        <li class="mb-2"><strong>Account Status:</strong> <span class="badge bg-success">Active</span></li>
+                    </ul>
+                 </div>
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-3">Attendance Breakdown</h5>
+        <div class="card shadow-sm border-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Class</th>
+                        <th>Subject</th>
+                        <th>Attendance</th>
+                        <th>Performance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in stats.attendance_list %}
+                    <tr>
+                        <td class="ps-4 fw-bold">{{ item.classroom }}</td>
+                        <td>{{ item.subject }}</td>
+                        <td>{{ item.present }} / {{ item.total }} sessions</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress flex-grow-1" style="height: 6px; width: 100px;">
+                                    <div class="progress-bar {% if item.percentage >= 75 %}bg-success{% elif item.percentage >= 50 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                         style="width: {{ item.percentage }}%"></div>
+                                </div>
+                                <span class="small fw-bold">{{ item.percentage }}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center p-4 text-muted">No records found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

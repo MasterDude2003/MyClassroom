@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h3 class="mb-4">📢 All Announcements</h3>
+        
+        {% for announcement in announcements %}
+            <div class="card mb-3 border-start border-4 border-warning shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-primary me-2">{{ announcement.classroom.subject }}</span>
+                        
+                        <strong class="me-2">{{ announcement.author.username }}</strong>
+                        <small class="text-muted ms-auto">{{ announcement.created_at|naturaltime }}</small>
+                    </div>
+                    <p class="card-text">{{ announcement.content }}</p>
+                </div>
+            </div>
+        {% empty %}
+            <div class="text-center text-muted mt-5">
+                <p>No announcements yet.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

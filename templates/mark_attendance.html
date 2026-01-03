@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <div class="card p-4 border-0 shadow-sm">
+        
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold mb-0">Mark Attendance: {{ classroom.name }}</h3>
+            <a href="{% url 'timetable' %}" class="btn btn-light">Back to Timetable</a>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <label class="fw-bold text-muted small mb-1">Select Date:</label>
+                    
+                    <input type="date" 
+                           name="date" 
+                           id="attendance-date"
+                           class="form-control" 
+                           value="{{ selected_date }}" 
+                           onchange="window.location.href = window.location.pathname + '?date=' + this.value"
+                           required>
+                </div>
+                <div class="col-md-8 d-flex align-items-end">
+                    {% if existing_attendance %}
+                        <div class="alert alert-warning py-2 px-3 mb-0 w-100">
+                            <strong>⚠️ Edit Mode:</strong> Showing previously marked attendance for this date.
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info py-2 px-3 mb-0 w-100">
+                            <strong>ℹ️ New Record:</strong> No attendance found for this date. Defaulting to Present.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="table-responsive rounded-3 border">
+                <table class="table table-striped mb-0 align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Student Name</th>
+                            <th class="text-end pe-4">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ student.username }}</div>
+                                <div class="small text-muted">{{ student.email }}</div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="form-check form-switch d-inline-block">
+                                    <input class="form-check-input" type="checkbox" name="present" value="{{ student.id }}" 
+                                        {% if existing_attendance %}
+                                            {% for id, present in existing_attendance.items %}
+                                                {% if id == student.id and present %}checked{% endif %}
+                                            {% endfor %}
+                                        {% else %}
+                                            checked 
+                                        {% endif %}
+                                    >
+                                    
+                                    <label class="form-check-label ms-2">Present</label>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" class="text-center py-4">No students have joined this class yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <button type="submit" class="btn btn-success mt-4 px-4 rounded-pill fw-bold">
+                💾 Save Attendance
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <small class="text-muted">Posted {{ assignment.created_at|date:"M d" }}</small>
+                <h2 class="card-title mt-1">{{ assignment.title }}</h2>
+                <hr>
+                <p class="card-text" style="white-space: pre-wrap;">{{ assignment.description }}</p>
+                
+                {% if assignment.file %}
+                    <div class="card bg-light p-3 border-0">
+                        <strong>Attachment:</strong><br>
+                        <a href="{{ assignment.file.url }}" target="_blank" class="text-decoration-none">
+                            📄 Download Material
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <h4 class="mb-3">Class Comments & Doubts</h4>
+        
+        <div class="card bg-light border-0 mb-4">
+            <div class="card-body">
+                {% for comment in comments %}
+                    <div class="d-flex mb-3">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" 
+                                 style="width: 40px; height: 40px; font-weight: bold;">
+                                {{ comment.author.username|slice:":1"|upper }}
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0">
+                                {{ comment.author.username }}
+                                {% if comment.author.is_teacher %}
+                                    <span class="badge bg-primary" style="font-size: 0.7em;">TEACHER</span>
+                                {% endif %}
+                                <small class="text-muted fw-normal ms-2">{{ comment.created_at|naturaltime }}</small>
+                            </h6>
+                            <p class="mb-0">{{ comment.text }}</p>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">No doubts asked yet. Be the first!</p>
+                {% endfor %}
+                
+                <hr>
+                
+                <form method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="text" name="text" class="form-control" placeholder="Add a class comment..." required>
+                    <button type="submit" class="btn btn-primary">Post</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>Your Work</h5>
+                <p class="text-muted">Due: {{ assignment.due_date }}</p>
+                
+                {% if is_teacher %}
+                    <a href="{% url 'assignment_submissions' assignment.id %}" class="btn btn-secondary w-100">View Student Submissions</a>
+                {% else %}
+                    {% if is_submitted %}
+                        <button class="btn btn-success w-100 mb-2" disabled>✓ Turned In</button>
+                        <small class="text-center d-block">You have already submitted.</small>
+                    {% else %}
+                        <a href="{% url 'submit_assignment' assignment.id %}" class="btn btn-primary w-100">Submit Assignment</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

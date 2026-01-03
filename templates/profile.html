@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">My Profile</h4>
+                    <a href="{% url 'edit_profile' %}" class="btn btn-outline-primary btn-sm">
+                        ✎ Edit Profile
+                    </a>
+                </div>
+                <div class="card-body p-4">
+                    
+                    <div class="d-flex align-items-center mb-4">
+                        {% if user.profile_pic %}
+                            <img src="{{ user.profile_pic.url }}" class="rounded-circle me-4 shadow-sm" width="100" height="100" style="object-fit: cover;">
+                        {% else %}
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-4 shadow-sm" style="width: 100px; height: 100px; font-size: 2.5rem; font-weight: bold;">
+                                {{ user.username|slice:":1"|upper }}
+                            </div>
+                        {% endif %}
+                        
+                        <div>
+                            <h3 class="fw-bold mb-0">
+                                {% if user.first_name %}
+                                    {{ user.first_name }} {{ user.last_name }}
+                                {% else %}
+                                    {{ user.username }}
+                                {% endif %}
+                            </h3>
+                            <p class="text-muted mb-1">{{ user.email }}</p>
+                            <span class="badge {% if user.is_teacher %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                {% if user.is_teacher %}Teacher{% else %}Student{% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <div class="d-flex align-items-center justify-content-between p-3 bg-light rounded mb-4 border">
+                        <div>
+                            <h6 class="mb-1 fw-bold">Virtual ID Card</h6>
+                            <small class="text-muted">View and print your official institute ID.</small>
+                        </div>
+                        <a href="{% url 'view_id_card' %}" class="btn btn-primary btn-sm shadow-sm">
+                            🪪 View ID Card
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

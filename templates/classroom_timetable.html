@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between mb-4">
+        <h3>🕒 Edit Timetable: {{ classroom.subject }}</h3>
+        <a href="{% url 'classroom_detail' classroom.id %}" class="btn btn-outline-secondary">Back to Class</a>
+    </div>
+
+    <div class="alert alert-info small">
+        <strong>How to use:</strong> Click an empty slot to request a class. Click an existing slot to remove it. 
+        Requests require HOD approval.
+    </div>
+
+    <table class="table table-bordered text-center align-middle">
+        <thead class="bg-dark text-white">
+            <tr>
+                <th>Time</th>
+                <th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t, label in times %}
+            <tr>
+                <td class="bg-light fw-bold align-middle" style="width: 150px;">
+                    {{ label }}
+                </td>
+                
+                {% for d in days %}
+                    <td class="p-0 position-relative hover-shadow" style="height: 60px;">
+                        
+                        <a href="{% url 'add_timetable_slot' classroom.id d t.hour %}" 
+                           class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center text-muted text-decoration-none"
+                           style="z-index: 1;">
+                            <span class="opacity-0 hover-show fs-4">+</span>
+                        </a>
+
+                        {% for key, info in grid_data.items %}
+                            {% if key.0 == d and key.1 == t %}
+                                
+                                {% if info.type == 'conflict' %}
+                                    <div class="position-absolute top-0 start-0 w-100 h-100 slot-conflict d-flex flex-column justify-content-center border-start border-4" 
+                                         style="z-index: 10; cursor: not-allowed;" 
+                                         title="Occupied by {{ info.subject }}">
+                                        <span class="small fw-bold">{{ info.subject }}</span>
+                                        <small style="font-size: 0.6rem;">(Occupied)</small>
+                                    </div>
+
+                                {% elif info.type == 'self' %}
+                                    {% if info.is_rejected %}
+                                        <a href="{% url 'add_timetable_slot' classroom.id d t.hour %}" 
+                                           class="position-absolute top-0 start-0 w-100 h-100 slot-rejected d-flex flex-column justify-content-center text-decoration-none border-start border-4"
+                                           style="z-index: 10;"
+                                           title="Rejected: {{ info.reason }}">
+                                            <span class="fw-bold">Rejected</span>
+                                            <small style="font-size: 0.6rem;">Check Reason</small>
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'add_timetable_slot' classroom.id d t.hour %}" 
+                                           class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center text-decoration-none border-start border-4
+                                           {% if info.is_approved %}slot-approved{% else %}slot-pending{% endif %}"
+                                           style="z-index: 10;">
+                                            <span class="fw-bold">Scheduled</span>
+                                            <small>{% if info.is_approved %}Approved{% else %}Pending{% endif %}</small>
+                                        </a>
+                                    {% endif %}
+                                {% endif %}
+
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

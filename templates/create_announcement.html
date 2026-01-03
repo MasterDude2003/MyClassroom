@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width: 600px;">
+    <h3>Post Announcement</h3>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label>What do you want to announce?</label>
+            <textarea name="content" class="form-control" rows="5" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Post</button>
+    </form>
+</div>
+{% endblock %}

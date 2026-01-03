@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    /* Only Attendance-specific styles remain */
+    .attendance-circle {
+        width: 60px; height: 60px;
+        border-radius: 50%;
+        background: white;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 0.9rem;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        border: 4px solid white;
+        color: #333;
+    }
+    /* Dynamic Color for scores */
+    .score-high { color: #10b981; } /* Green */
+    .score-mid { color: #f59e0b; }  /* Orange */
+    .score-low { color: #ef4444; }  /* Red */
+</style>
+
+<h4 class="mb-4 fw-bold mt-1">Attendance Overview</h4>
+
+<div class="card border-0 text-white mb-4 shadow-sm position-relative overflow-hidden" 
+     style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border-radius: 16px;">
+    
+    <div class="position-absolute top-0 end-0 bg-white opacity-10 rounded-circle" 
+         style="width: 200px; height: 200px; margin-top: -50px; margin-right: -50px;"></div>
+
+    <div class="card-body p-4 d-flex justify-content-between align-items-center position-relative z-1">
+        <div>
+            <h6 class="text-uppercase opacity-75 mb-1" style="font-size: 0.8rem; letter-spacing: 1px;">Total Aggregate Attendance</h6>
+            <h1 class="display-4 fw-bold mb-0">{{ overall_percent }}%</h1>
+            <p class="mb-0 opacity-75 small mt-1">Across all enrolled courses</p>
+        </div>
+        <div style="font-size: 3.5rem;">嶋</div>
+    </div>
+</div>
+
+<div class="row">
+    {% for item in attendance_data %}
+    <div class="col-xl-4 col-lg-6 col-md-6 mb-4">
+        <div class="card h-100 shadow-sm border-0 hover-shadow">
+            
+            <div class="card-header border-0 {{ item.classroom.get_gradient }}" style="height: 90px;">
+                <h6 class="text-white fw-bold pt-2 text-truncate">{{ item.classroom.name }}</h6>
+                <small class="text-white opacity-75">{{ item.classroom.subject }}</small>
+            </div>
+
+            <div class="position-relative">
+                <div class="position-absolute translate-middle-y end-0 me-3 attendance-circle 
+                    {% if item.percentage >= 75 %}score-high{% elif item.percentage >= 50 %}score-mid{% else %}score-low{% endif %}">
+                    {{ item.percentage }}%
+                </div>
+            </div>
+
+            <div class="card-body pt-4">
+                 
+                 <div class="d-flex justify-content-between align-items-center mb-3">
+                     <div>
+                         <div class="fs-4 fw-bold text-dark">{{ item.present }}</div>
+                         <small class="text-muted text-uppercase fw-bold" style="font-size: 0.65rem;">Attended</small>
+                     </div>
+                     <div class="text-end">
+                         <div class="fs-4 fw-bold text-dark">{{ item.total }}</div>
+                         <small class="text-muted text-uppercase fw-bold" style="font-size: 0.65rem;">Total Sessions</small>
+                     </div>
+                 </div>
+                 
+                 <div class="progress mb-2" style="height: 6px; border-radius: 10px;">
+                     <div class="progress-bar {% if item.percentage >= 75 %}bg-success{% elif item.percentage >= 50 %}bg-warning{% else %}bg-danger{% endif %}" 
+                          role="progressbar" 
+                          style="width: {{ item.percentage }}%">
+                     </div>
+                 </div>
+            </div>
+
+            <div class="card-footer bg-white border-0 pb-3 text-center">
+                <a href="{% url 'view_attendance' item.classroom.id %}" class="btn btn-outline-primary rounded-pill btn-sm px-4 w-100">
+                    View Detailed History
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

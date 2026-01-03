@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <h3>Add New Assignment</h3>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label>Title</label>
+                    <input type="text" name="title" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label>Instructions / Description</label>
+                    <textarea name="description" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label>Due Date</label>
+                    <input type="date" name="due_date" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label>Attach File (PDF, Image, etc.)</label>
+                    <input type="file" name="file" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-success">Post Assignment</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
